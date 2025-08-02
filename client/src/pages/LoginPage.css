@@ -1,18 +1,5 @@
 /* Modern Login Page Styling */
-body {
-  background-color: #121212;
-  background-image: url('./auth-background.svg');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 20px;
-  box-sizing: border-box;
-}
+/* Removed body styles to prevent conflicts with global styles */
 
 .auth-container {
   max-width: 450px;

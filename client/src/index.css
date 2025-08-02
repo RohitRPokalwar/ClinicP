@@ -1,13 +1,21 @@
 /* client/src/index.css */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: sans-serif;
-  background: #f5f5f5;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /* Removed background color to prevent conflict with pages/styles.css */
 }
+
 .container {
   padding: 2rem;
 }
+
 .title {
   font-size: 2rem;
-  color: #333;
+  /* Removed color to prevent conflict with pages/styles.css */
 }

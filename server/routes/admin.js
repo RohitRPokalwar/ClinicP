@@ -53,8 +53,8 @@ router.delete('/clinics/:id', async (req, res) => {
 // ==========================
 router.post('/doctors', async (req, res) => {
   try {
-    const { name, email, password, clinicId } = req.body;
-    console.log('Adding doctor with data:', { name, email, clinicId });
+    const { name, email, password, clinicId, speciality } = req.body;
+    console.log('Adding doctor with data:', { name, email, clinicId, speciality });
 
     if (!name || !email || !password || !clinicId) {
       return res.status(400).json({ error: 'All fields required' });
@@ -73,12 +73,80 @@ router.post('/doctors', async (req, res) => {
       password: hashedPassword,
       role: 'doctor',
       clinic: clinicId,
+      speciality: speciality || 'General'
     });
 
     console.log('Doctor created successfully:', doctor);
     res.status(201).json({ message: 'Doctor registered successfully', doctor });
   } catch (err) {
     console.error('Error adding doctor:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ==========================
+// ✅ DELETE DOCTOR
+// ==========================
+router.delete('/doctors/:id', async (req, res) => {
+  try {
+    const doctorId = req.params.id;
+    
+    // Validate doctorId is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+      return res.status(400).json({ error: 'Invalid doctor ID format' });
+    }
+    
+    // Find and delete the doctor
+    const deletedDoctor = await User.findOneAndDelete({ 
+      _id: doctorId,
+      role: 'doctor'
+    });
+    
+    if (!deletedDoctor) {
+      return res.status(404).json({ error: 'Doctor not found' });
+    }
+    
+    // Also delete any appointments for this doctor
+    await Appointment.deleteMany({ doctor: doctorId });
+    
+    res.json({ message: 'Doctor deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting doctor:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ==========================
+// ✅ UPDATE DOCTOR SPECIALITY
+// ==========================
+router.put('/doctors/:id', async (req, res) => {
+  try {
+    const doctorId = req.params.id;
+    const { speciality } = req.body;
+    
+    if (!speciality) {
+      return res.status(400).json({ error: 'Speciality is required' });
+    }
+    
+    // Validate doctorId is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+      return res.status(400).json({ error: 'Invalid doctor ID format' });
+    }
+    
+    // Find and update the doctor
+    const updatedDoctor = await User.findOneAndUpdate(
+      { _id: doctorId, role: 'doctor' },
+      { speciality },
+      { new: true }
+    );
+    
+    if (!updatedDoctor) {
+      return res.status(404).json({ error: 'Doctor not found' });
+    }
+    
+    res.json({ message: 'Doctor speciality updated successfully', doctor: updatedDoctor });
+  } catch (err) {
+    console.error('Error updating doctor speciality:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -94,6 +162,35 @@ router.get('/doctors', async (req, res) => {
     res.json(doctors);
   } catch (err) {
     console.error('Error fetching doctors:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ==========================
+// ✅ GET SINGLE DOCTOR
+// ==========================
+router.get('/doctors/:id', async (req, res) => {
+  try {
+    const doctorId = req.params.id;
+    
+    // Validate doctorId is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+      return res.status(400).json({ error: 'Invalid doctor ID format' });
+    }
+    
+    // Find the doctor
+    const doctor = await User.findOne({ 
+      _id: doctorId,
+      role: 'doctor'
+    }).populate('clinic', 'name');
+    
+    if (!doctor) {
+      return res.status(404).json({ error: 'Doctor not found' });
+    }
+    
+    res.json(doctor);
+  } catch (err) {
+    console.error('Error fetching doctor:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -140,6 +237,32 @@ router.get('/appointments', async (req, res) => {
     res.json(appointments);
   } catch (err) {
     console.error('Error fetching appointments:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ==========================
+// ✅ DELETE APPOINTMENT
+// ==========================
+router.delete('/appointments/:id', async (req, res) => {
+  try {
+    const appointmentId = req.params.id;
+    
+    // Validate appointmentId is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(appointmentId)) {
+      return res.status(400).json({ error: 'Invalid appointment ID format' });
+    }
+    
+    // Find and delete the appointment
+    const deletedAppointment = await Appointment.findByIdAndDelete(appointmentId);
+    
+    if (!deletedAppointment) {
+      return res.status(404).json({ error: 'Appointment not found' });
+    }
+    
+    res.json({ message: 'Appointment deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting appointment:', err);
     res.status(500).json({ error: 'Server error' });
   }
 });

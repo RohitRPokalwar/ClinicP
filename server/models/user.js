@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
   email: String,
   password: String,
   role: String,
+  speciality: String, // Added speciality field for doctors
   clinic: { type: mongoose.Schema.Types.ObjectId, ref: 'Clinic' }
 });
 

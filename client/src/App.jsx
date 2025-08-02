@@ -11,10 +11,7 @@ import AdminDashboard from './pages/AdminDashboard';
 
 import DoctorDashboard from './pages/DoctorDashboard'; // ✅ real one
 import DoctorSlotManager from './pages/DoctorSlotManager'; // ✅ real one
-
-const MyAppointments = () => (
-  <div className="container"><h2 className="title">My Appointments</h2></div>
-);
+import MyAppointments from './pages/MyAppointments'; // ✅ real one
 const NotFound = () => (
   <div className="container"><h2 className="title">404 - Page Not Found</h2></div>
 );

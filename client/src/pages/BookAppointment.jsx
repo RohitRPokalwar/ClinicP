@@ -10,7 +10,8 @@ export default function BookAppointment() {
   const [slots, setSlots] = useState([]);
   const [form, setForm] = useState({ clinic: '', doctor: '', date: '', time: '', patient: '' });
   const [error, setError] = useState(null);
-const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
+  const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
 
@@ -49,13 +50,14 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
   }
 
   setHasCheckedSlots(true); // mark that user initiated a slot check
+  setIsLoading(true); // Start loading
 
   axios.get(`/api/doctor/${form.doctor}/slots?date=${form.date}`)
     .then(res => {
       setSlots(res.data);
       if (res.data.length === 0) {
-        setError('No available slots.');
-        alert('⚠️ No available slots for this doctor on selected date.');
+        setError('No available slots for this doctor on selected date.');
+        alert('⚠️ No available slots for this doctor on selected date. Please select a different date or doctor.');
       } else {
         setError(null);
       }
@@ -63,7 +65,11 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
     .catch(err => {
       console.error('Error loading slots:', err);
       setSlots([]);
-      setError('Error fetching slots.');
+      setError('Error fetching slots. Please try again.');
+      alert('❌ Error fetching slots. Please try again.');
+    })
+    .finally(() => {
+      setIsLoading(false); // End loading regardless of success or failure
     });
 };
 
@@ -119,9 +125,9 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
         </button>
       </div>
 
-      {hasCheckedSlots && form.doctor && form.date && slots.length === 0 && !error && (
-        <div className="auth-error">
-          <span>⚠️ No available slots for this doctor on selected date.</span>
+      {hasCheckedSlots && form.doctor && form.date && slots.length === 0 && (
+        <div className="auth-error" style={{ backgroundColor: '#fff3cd', color: '#856404', padding: '10px', borderRadius: '5px', marginBottom: '15px', border: '1px solid #ffeeba' }}>
+          <span>⚠️ No available slots for this doctor on selected date. Please select a different date or doctor.</span>
         </div>
       )}
 
@@ -156,7 +162,7 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
           >
             <option value="">-- Select Doctor --</option>
             {doctors.map(d => (
-              <option key={d._id} value={d._id}>{d.name}</option>
+              <option key={d._id} value={d._id}>{d.name} - {d.speciality || 'General'}</option>
             ))}
           </select>
         </div>
@@ -176,10 +182,11 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
         <div className="form-group">
           <button 
             onClick={fetchSlots} 
-            disabled={!form.doctor || !form.date}
+            disabled={!form.doctor || !form.date || isLoading}
             className="btn"
+            style={isLoading ? { opacity: 0.7, cursor: 'wait' } : {}}
           >
-            🔍 Check Slots
+            {isLoading ? '⏳ Checking...' : '🔍 Check Slots'}
           </button>
         </div>
 
@@ -191,8 +198,13 @@ const [hasCheckedSlots, setHasCheckedSlots] = useState(false);
             value={form.time}
             onChange={(e) => setForm({ ...form, time: e.target.value })}
             disabled={!slots.length}
+            style={hasCheckedSlots && slots.length === 0 ? { borderColor: '#ffc107', backgroundColor: '#fff3cd' } : {}}
           >
-            <option value="">-- Select Time Slot --</option>
+            <option value="">
+              {hasCheckedSlots && slots.length === 0 
+                ? "-- No Available Slots --" 
+                : "-- Select Time Slot --"}
+            </option>
             {slots.map((s, i) => (
               <option key={i} value={s}>{s}</option>
             ))}

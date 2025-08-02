@@ -13,7 +13,6 @@ app.use(express.json());
 app.use('/api/doctor', require('./routes/doctor'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', require('./routes/admin'));
-app.use('/api/appointments', require('./routes/appointment'));
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api', authRoutes); // ✅ So /api/register will work
 

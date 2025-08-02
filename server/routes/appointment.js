@@ -38,7 +38,7 @@ appointmentRouter.get('/doctor/:id', async (req, res) => {
   }
 
   try {
-    const appointments = await Appointment.find({ doctor: doctorId })
+    const appointments = await AppointmentModel.find({ doctor: doctorId })
       .populate('patient', 'name')  // ✅ patient name
       .populate('clinic', 'name');  // ✅ clinic name 
 
@@ -48,16 +48,6 @@ appointmentRouter.get('/doctor/:id', async (req, res) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
-appointmentRouter.get('/doctor/:id', async (req, res) => {
-  try {
-    const doctorId = req.params.id;
-    const appointments = await AppointmentModel.find({ doctor: doctorId })
-      .populate('patient', 'name')
-      .populate('clinic', 'name');
-    res.json(appointments);
-  } catch (err) {
-    res.status(500).json({ error: 'Server error' });
-  }
-});
+// Removed duplicate route handler
 
 module.exports = appointmentRouter;
